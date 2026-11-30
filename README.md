@@ -24,9 +24,10 @@ Term 261, Group G01, KFUPM
 
 - [x] Group parameters derived and verified in Remix (`HashCheck` test contract)
 - [x] Smart contract written (`contracts/CredentialRegistry.sol`)
-- [x] Contract deployed to Sepolia
-- [ ] Credential issued, verified, revoked, and re-verified on Sepolia
-- [ ] Sample dataset with Information Systems credentials
+- [x] Contract deployed to Sepolia and source verified on Etherscan
+- [x] Credential issued, verified, revoked, and re-verified on Sepolia
+- [ ] Sample dataset with Information Systems credentials (`data/sample_credentials.json`)
+- [ ] Non-institution issue test (report scenario 6)
 - [ ] Frontend (issuer and verifier pages)
 - [ ] Demo tested (issue, revoke, verify)
 - [ ] Report
@@ -39,7 +40,7 @@ contracts/          Solidity contracts
   test/HashCheck.sol       Test contract that verifies the instCode on-chain
 frontend/           Issuer and verifier web pages
 data/               Sample credential data
-docs/               Report drafts and screenshots
+docs/               Report drafts
 ```
 
 ## Setup
@@ -55,9 +56,19 @@ docs/               Report drafts and screenshots
 - Network: Sepolia
 - Contract name: CredentialRegistry
 - Contract address: `0x05F8D2d2548C1Afd99C4cC1635ddb43A1e1346f5`
-- Institution wallet: `0x4d11F7dE4B5c9005a3826d39bebC048879BA3eDB`
+- Verified source: https://sepolia.etherscan.io/address/0x05F8D2d2548C1Afd99C4cC1635ddb43A1e1346f5#code
+- Institution wallet: `0x4D11F7dE4B5c9005a3826d39bebC048879BA3eDB`
 - Constructor argument: `KFUPM-43240dc0`
-- Deployment transaction: _add the hash from Remix's Transaction History_
+- Deployment transaction: `0x4bc85dda0f2a4718c9735e2392609c8f154008edf0c758cabe293a1f7a43b0e2`
+
+## Test Transactions (Sepolia)
+
+| Action | Transaction hash |
+|---|---|
+| Issue `ICS440-G01-IS-0001` | `0x4850af1a2b3fc54b314baf0358699558e20fdfc322f29553d46f94b3f01c39b5` |
+| Revoke `ICS440-G01-IS-0001` | `0xb6e08924d61f17669bed2eaa3021eef2c353632b2387fa1c553c542c1925ba38` |
+
+The issue and revoke transactions were sent through MetaMask's EIP-7702 delegation feature, so Etherscan lists the method as `Redeem Delegations`. The decoded input contains the contract call, and the Logs tab shows `CredentialIssued` and `CredentialRevoked`.
 
 ## Security Notes
 
