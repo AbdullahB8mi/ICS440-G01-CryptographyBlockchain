@@ -22,37 +22,42 @@ Term 261, Group G01, KFUPM
 
 ## Project Status
 
-- [x] Group parameters derived and verified in Remix
-- [ ] Smart contract written
-- [ ] Contract deployed to Sepolia
-- [ ] Frontend (issuer and verifier pages)
+- [x] Group parameters derived and verified in Remix (`HashCheck` test contract)
+- [x] Smart contract written (`contracts/CredentialRegistry.sol`)
+- [x] Contract deployed to Sepolia
+- [ ] Credential issued, verified, revoked, and re-verified on Sepolia
 - [ ] Sample dataset with Information Systems credentials
+- [ ] Frontend (issuer and verifier pages)
 - [ ] Demo tested (issue, revoke, verify)
 - [ ] Report
 
 ## Repository Layout
 
 ```
-contracts/   Solidity contract (CredentialRegistry.sol)
-frontend/    Issuer and verifier web pages
-data/        Sample credential data
-docs/        Report drafts and screenshots
+contracts/          Solidity contracts
+  CredentialRegistry.sol   Main contract
+  test/HashCheck.sol       Test contract that verifies the instCode on-chain
+frontend/           Issuer and verifier web pages
+data/               Sample credential data
+docs/               Report drafts and screenshots
 ```
 
-## Setup (to be completed)
+## Setup
 
 1. Install MetaMask and switch to the Sepolia test network.
 2. Fund the institution wallet with Sepolia ETH from a faucet.
-3. Deploy `contracts/CredentialRegistry.sol` from Remix with the constructor argument `KFUPM-43240dc0`.
+3. Deploy `contracts/CredentialRegistry.sol` from Remix with the constructor argument `KFUPM-43240dc0`, using the institution wallet.
 4. Record the contract address below and update the frontend configuration.
 5. Open the frontend pages in a browser with MetaMask connected.
 
 ## Deployment
 
 - Network: Sepolia
-- Contract address: _to be added after deployment_
-- Institution wallet: _to be added_
-- Deployment transaction: _to be added_
+- Contract name: CredentialRegistry
+- Contract address: `0x05F8D2d2548C1Afd99C4cC1635ddb43A1e1346f5`
+- Institution wallet: `0x4d11F7dE4B5c9005a3826d39bebC048879BA3eDB`
+- Constructor argument: `KFUPM-43240dc0`
+- Deployment transaction: _add the hash from Remix's Transaction History_
 
 ## Security Notes
 
