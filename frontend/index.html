@@ -1,0 +1,704 @@
+<!--
+  How to open: double-click this file. It needs an internet connection (ethers CDN and Sepolia).
+  If MetaMask does not work on a double-clicked file, run this from the project folder:
+      python -m http.server 8000 --bind 127.0.0.1
+  then open http://localhost:8000/frontend/index.html
+  (In Chrome, you can instead enable "Allow access to file URLs" in the MetaMask extension details.)
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KFUPM-43240dc0 Credential Registry</title>
+  <style>
+    /* Theme colours: change them here */
+    :root {
+      --bg: #0b1220;
+      --card: #111c33;
+      --border: #1f2d4a;
+      --text: #e6edf7;
+      --muted: #8da2c0;
+      --accent: #5b9bff;
+      --accent-hover: #7db0ff;
+      --accent-tint: rgba(91, 155, 255, 0.14);
+      --accent-ring: rgba(91, 155, 255, 0.35);
+      --on-accent: #0b1220;
+      --success: #2fbf71;
+      --success-tint: #0f2e24;
+      --error: #f06b6b;
+      --error-tint: #351a24;
+      --disabled: #2a3750;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      color-scheme: dark;
+    }
+
+    /* Base */
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 12px 20px; }
+    h1 { margin: 0; font-size: 1.4rem; line-height: 1.25; letter-spacing: -0.02em; }
+    h2 { margin: 0; font-size: 1.05rem; line-height: 1.35; }
+    p { margin: 8px 0 0; }
+
+    /* Header */
+    .app-header { text-align: center; margin-bottom: 12px; }
+    .meta { margin-top: 4px; color: var(--muted); font-size: 0.78rem; }
+    .meta strong { font-weight: 600; }
+
+    /* Tabs (segmented control) */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      max-width: 360px;
+      margin: 0 auto 12px;
+      padding: 3px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+    }
+    .segmented button {
+      min-height: 34px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .segmented button:hover { color: var(--text); }
+    .segmented button.active { background: var(--accent); color: var(--on-accent); }
+
+    /* Cards */
+    .card {
+      padding: 18px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+    .hint { color: var(--muted); font-size: 0.8125rem; }
+
+    /* Issuer: wallet bar above the two cards */
+    .wallet-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      margin-bottom: 12px;
+      padding: 7px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .wallet-bar h2 { font-size: 0.95rem; }
+    .wallet-bar .btn { min-height: 36px; margin: 0 0 0 auto; padding: 6px 16px; }
+    .wallet-bar .message:not(:empty) { flex-basis: 100%; margin: 0; padding: 6px 12px; }
+
+    /* Issuer: stacked by default, two equal columns on wide screens */
+    .issuer-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .issuer-grid .card { display: flex; flex-direction: column; }
+    .issuer-grid .btn { align-self: flex-start; margin-top: auto; }
+    .issuer-grid .hash-line, #revokeId { margin-bottom: 12px; } /* space above the bottom button */
+    .issuer-grid textarea { height: 62px; min-height: 62px; }
+    .issuer-grid .card { padding-top: 14px; padding-bottom: 14px; }
+    .issuer-grid input { padding-top: 5px; padding-bottom: 5px; }
+    @media (min-width: 1000px) {
+      .issuer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* Verifier: single centred column */
+    #verifierPage { max-width: 720px; margin: 0 auto; }
+
+    /* Form fields */
+    label { display: block; margin: 10px 0 4px; font-size: 0.8125rem; font-weight: 600; }
+    input, textarea {
+      display: block;
+      width: 100%;
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 1rem; /* 16px or more stops iOS zooming on focus */
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    input::placeholder { color: var(--muted); }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+    input[type="file"] { padding: 8px; border-style: dashed; font-size: 0.875rem; }
+    input[type="file"]::file-selector-button {
+      margin-right: 12px;
+      padding: 6px 14px;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--accent);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Computed and presented hash */
+    .hash-line {
+      margin-top: 10px;
+      padding: 7px 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    .hash-line .mono { color: var(--text); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; word-break: break-all; }
+
+    /* Buttons */
+    .btn {
+      min-height: 40px;
+      margin-top: 14px;
+      padding: 8px 20px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: var(--on-accent); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-secondary { background: transparent; color: var(--accent); }
+    .btn-secondary:hover:not(:disabled) { background: var(--accent-tint); }
+    .btn:disabled { background: var(--disabled); border-color: var(--disabled); color: var(--muted); cursor: not-allowed; }
+    button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    /* Messages and result blocks */
+    .message { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .message:not(:empty) {
+      margin: 12px 0 0;
+      padding: 9px 13px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    .message:empty { display: none; }
+    .message.error { background: var(--error-tint); border-color: var(--error); color: var(--error); }
+    .message.success { background: var(--success-tint); border-color: var(--success); color: var(--success); }
+
+    /* Verification badges: signature check and final result */
+    #verifySignature:not(:empty), #verifyFinal:not(:empty) {
+      display: table; /* shrinks the badge to fit its text */
+      max-width: 100%;
+      font-weight: 700;
+    }
+    #verifySignature:not(:empty) { padding: 5px 14px; border-radius: 18px; }
+    #verifySignature:not(.error):not(.success):not(:empty) { background: var(--disabled); border-color: var(--disabled); color: var(--text); }
+    #verifyFinal:not(:empty) { margin-top: 16px; padding: 10px 20px; border-radius: 22px; font-size: 1.0625rem; }
+
+    /* Page switching */
+    .hidden { display: none; }
+
+    /* Phones */
+    @media (max-width: 599.98px) {
+      .container { padding: 12px 10px 24px; }
+      h1 { font-size: 1.25rem; }
+      .card { padding: 14px 12px; }
+      .wallet-bar { padding: 10px 12px; }
+      .segmented { max-width: none; }
+      .btn { width: 100%; }
+      .wallet-bar .btn { margin: 0; }
+      .issuer-grid .btn { align-self: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+  <header class="app-header">
+  <h1>Academic Credential Registry</h1>
+  <p class="meta">
+    Institution: <strong>KFUPM-43240dc0</strong><br>
+    Sepolia contract: <span class="mono">0x05F8D2d2548C1Afd99C4cC1635ddb43A1e1346f5</span>
+  </p>
+  </header>
+  <p id="loadError" class="message error"></p>
+
+  <nav class="segmented">
+    <button type="button" id="issuerTab" class="active">Issuer</button>
+    <button type="button" id="verifierTab">Verifier</button>
+  </nav>
+
+  <!-- Page 1: Issuer -->
+  <div id="issuerPage">
+    <section class="wallet-bar">
+      <h2>Issuer (institution wallet only)</h2>
+      <button type="button" id="connectButton" class="btn btn-secondary">Connect MetaMask</button>
+      <p id="walletStatus" class="message"></p>
+    </section>
+
+    <div class="issuer-grid">
+    <section class="card">
+      <h2>Issue a credential</h2>
+      <p class="hint">The credential ID is public on the blockchain. Do not put names or student numbers in it.</p>
+      <label for="issueId">Credential ID</label>
+      <input id="issueId" type="text" autocomplete="off">
+      <label for="issueRaw">Raw data (hashed exactly as typed, never sent on-chain)</label>
+      <textarea id="issueRaw" rows="3"></textarea>
+      <label for="issueHolder">Holder address</label>
+      <input id="issueHolder" type="text" autocomplete="off" placeholder="0x...">
+      <p class="hash-line">Computed hash: <span id="issueHash" class="mono">(enter raw data)</span></p>
+      <button type="button" id="issueButton" class="btn btn-primary" disabled>Sign and issue</button>
+      <p id="issueStatus" class="message"></p>
+    </section>
+
+    <section class="card">
+      <h2>Revoke a credential</h2>
+      <label for="revokeId">Credential ID</label>
+      <input id="revokeId" type="text" autocomplete="off">
+      <button type="button" id="revokeButton" class="btn btn-secondary" disabled>Revoke</button>
+      <p id="revokeStatus" class="message"></p>
+    </section>
+    </div>
+  </div>
+
+  <!-- Page 2: Verifier -->
+  <div id="verifierPage" class="hidden">
+    <section class="card">
+      <h2>Verifier (no wallet needed)</h2>
+      <label for="verifyFile">Holder's JSON file (needed for the signature check)</label>
+      <input id="verifyFile" type="file" accept=".json,application/json">
+      <label for="verifyId">Credential ID</label>
+      <input id="verifyId" type="text" autocomplete="off">
+      <label for="verifyRaw">Raw data</label>
+      <textarea id="verifyRaw" rows="3"></textarea>
+      <p class="hash-line">Presented hash: <span id="verifyHash" class="mono">(enter raw data)</span></p>
+      <button type="button" id="verifyButton" class="btn btn-primary">Verify</button>
+      <p id="verifyStatus" class="message"></p>
+      <div id="verifyResult" class="message"></div>
+      <div id="verifyDetails" class="message"></div>
+      <p id="verifySignature" class="message"></p>
+      <p id="verifyFinal" class="message"></p>
+    </section>
+  </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
+  <script>
+    "use strict";
+
+    const CONTRACT_ADDRESS = "0x05F8D2d2548C1Afd99C4cC1635ddb43A1e1346f5";
+    const SEPOLIA_CHAIN_ID = 11155111n;
+    const SALT = "43240dc0";
+    // Public Sepolia node used by the verifier, so that it works without a wallet.
+    const READ_RPC_URL = "https://ethereum-sepolia-rpc.publicnode.com";
+
+    // Taken from contracts/CredentialRegistry.sol (the Status enum is a uint8 in the ABI).
+    const ABI = [
+      "function institution() view returns (address)",
+      "function issueCredential(string credentialID, bytes32 credentialHash, address holderAddress)",
+      "function revokeCredential(string credentialID)",
+      "function verifyCredential(string credentialID, bytes32 presentedHash) view returns (bool exists, bool isValid, bool hashMatches)",
+      "function getCredentialDetails(string credentialID) view returns (uint256 issueTimestamp, address issuer, uint8 status)",
+      "event CredentialIssued(string credentialID, bytes32 credentialHash, address indexed issuer, address indexed holder, uint256 issueTimestamp)",
+      "event CredentialRevoked(string credentialID, address indexed issuer)"
+    ];
+    const STATUS_NAMES = ["Active", "Revoked"];
+
+    let connectedAddress = null; // set once a wallet on Sepolia is connected
+    let isInstitution = false;
+    let busy = false;
+    let verifyRun = 0;           // used to discard outdated verification results
+
+    const $ = (id) => document.getElementById(id);
+
+    function show(id, text, type) {
+      const element = $(id);
+      element.textContent = text;
+      element.classList.remove("error", "success");
+      if (type) element.classList.add(type);
+    }
+
+    function computeHash(rawData) {
+      return ethers.keccak256(ethers.toUtf8Bytes(SALT + rawData));
+    }
+
+    function updateHash(inputId, outputId) {
+      const rawData = $(inputId).value;
+      $(outputId).textContent = rawData && window.ethers ? computeHash(rawData) : "(enter raw data)";
+    }
+
+    function describeError(error) {
+      const code = error?.code;
+      const innerCode = error?.info?.error?.code ?? error?.error?.code;
+      const text = [error?.reason, error?.shortMessage, error?.message].filter(Boolean).join(" ");
+
+      if (code === "ACTION_REJECTED" || code === 4001 || innerCode === 4001) {
+        return "You rejected the request in MetaMask.";
+      }
+      if (code === -32002 || innerCode === -32002) {
+        return "MetaMask already has a pending request. Open MetaMask and finish it.";
+      }
+      if (text.includes("Unknown credential ID")) return "Unknown credential ID.";
+      if (text.includes("Credential ID already exists")) return "This credential ID already exists.";
+      if (text.includes("Caller is not the institution")) return "The connected wallet is not the institution.";
+      if (code === "INSUFFICIENT_FUNDS") return "Not enough Sepolia ETH to pay for gas.";
+      if (code === "NETWORK_ERROR" || code === "SERVER_ERROR" || code === "TIMEOUT") {
+        return "Network error. Check your connection and try again. (" + (error.shortMessage || error.message) + ")";
+      }
+      if (code === "BAD_DATA") {
+        return "The contract returned no readable data. Check the contract address and network.";
+      }
+      return error?.reason || error?.shortMessage || error?.message || String(error);
+    }
+
+    function updateButtons() {
+      $("connectButton").disabled = busy || !window.ethers;
+      $("issueButton").disabled = busy || !isInstitution;
+      $("revokeButton").disabled = busy || !isInstitution;
+    }
+
+    function resetWallet(message) {
+      connectedAddress = null;
+      isInstitution = false;
+      show("walletStatus", message, "error");
+      updateButtons();
+    }
+
+    // Returns the signer and contract after checking MetaMask and the network.
+    async function getWallet() {
+      if (!window.ethereum) {
+        throw new Error("MetaMask is not installed, or it cannot access this page (see the comment at the top of the file).");
+      }
+      await window.ethereum.request({ method: "eth_requestAccounts" });
+      const provider = new ethers.BrowserProvider(window.ethereum);
+      const network = await provider.getNetwork();
+      if (network.chainId !== SEPOLIA_CHAIN_ID) {
+        throw new Error("Wrong network (chain ID " + network.chainId + "). Switch MetaMask to Sepolia (chain ID 11155111).");
+      }
+      const signer = await provider.getSigner();
+      const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+      return { signer, contract, address: await signer.getAddress() };
+    }
+
+    // getWallet() plus the check that the connected account is the institution.
+    async function getInstitutionWallet() {
+      const wallet = await getWallet();
+      const institution = await wallet.contract.institution();
+      connectedAddress = wallet.address;
+      isInstitution = ethers.getAddress(wallet.address) === ethers.getAddress(institution);
+      if (isInstitution) {
+        show("walletStatus", "Connected as the institution: " + wallet.address, "success");
+      } else {
+        show("walletStatus",
+          "Connected: " + wallet.address + "\nInstitution: " + institution +
+          "\nThis is not the institution wallet. Issue and revoke are disabled.", "error");
+      }
+      return wallet;
+    }
+
+    async function connect() {
+      busy = true;
+      updateButtons();
+      show("walletStatus", "Connecting...");
+      try {
+        await getInstitutionWallet();
+      } catch (error) {
+        resetWallet(describeError(error));
+      } finally {
+        busy = false;
+        updateButtons();
+      }
+    }
+
+    // Waits for confirmation. A sped-up (repriced) transaction still counts as success.
+    async function waitForConfirmation(tx) {
+      try {
+        return await tx.wait();
+      } catch (error) {
+        if (error.code === "TRANSACTION_REPLACED" && !error.cancelled && error.receipt.status === 1) {
+          return error.receipt;
+        }
+        if (error.code === "TRANSACTION_REPLACED") {
+          throw new Error("The transaction was cancelled or replaced in MetaMask.");
+        }
+        throw error;
+      }
+    }
+
+    function downloadJson(filename, data) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+
+    async function signAndIssue() {
+      const credentialID = $("issueId").value;
+      const rawData = $("issueRaw").value;
+      const holderAddress = $("issueHolder").value.trim();
+
+      if (!credentialID.trim()) return show("issueStatus", "Enter a credential ID.", "error");
+      if (!rawData) return show("issueStatus", "Enter the raw data.", "error");
+      if (!ethers.isAddress(holderAddress)) return show("issueStatus", "Enter a valid holder address.", "error");
+
+      const credentialHash = computeHash(rawData);
+      $("issueHash").textContent = credentialHash;
+
+      busy = true;
+      updateButtons();
+      let step = "Wallet check";
+      let tx = null;
+      try {
+        const { signer, contract, address } = await getInstitutionWallet();
+        if (!isInstitution) throw new Error("The connected wallet is not the institution.");
+
+        step = "Signing";
+        show("issueStatus", "Sign the hash in MetaMask...");
+        const signature = await signer.signMessage(credentialHash);
+
+        step = "Sending the transaction";
+        show("issueStatus", "Confirm the transaction in MetaMask...");
+        tx = await contract.issueCredential(credentialID, credentialHash, holderAddress);
+
+        step = "Confirming the transaction";
+        show("issueStatus", "Waiting for confirmation...\nTransaction: " + tx.hash);
+        const receipt = await waitForConfirmation(tx);
+
+        step = "Downloading the file";
+        downloadJson(credentialID + ".json", {
+          credentialID,
+          credentialHash,
+          holderAddress: ethers.getAddress(holderAddress),
+          signature,
+          signer: address
+        });
+        show("issueStatus",
+          "Credential issued. The JSON file was downloaded.\nTransaction: " + receipt.hash, "success");
+      } catch (error) {
+        show("issueStatus",
+          step + " failed: " + describeError(error) + (tx ? "\nTransaction: " + tx.hash : ""), "error");
+      } finally {
+        busy = false;
+        updateButtons();
+      }
+    }
+
+    async function revoke() {
+      const credentialID = $("revokeId").value;
+      if (!credentialID.trim()) return show("revokeStatus", "Enter a credential ID.", "error");
+
+      busy = true;
+      updateButtons();
+      let step = "Wallet check";
+      let tx = null;
+      try {
+        const { contract } = await getInstitutionWallet();
+        if (!isInstitution) throw new Error("The connected wallet is not the institution.");
+
+        step = "Sending the transaction";
+        show("revokeStatus", "Confirm the transaction in MetaMask...");
+        tx = await contract.revokeCredential(credentialID);
+
+        step = "Confirming the transaction";
+        show("revokeStatus", "Waiting for confirmation...\nTransaction: " + tx.hash);
+        const receipt = await waitForConfirmation(tx);
+        show("revokeStatus", "Credential revoked.\nTransaction: " + receipt.hash, "success");
+      } catch (error) {
+        show("revokeStatus",
+          step + " failed: " + describeError(error) + (tx ? "\nTransaction: " + tx.hash : ""), "error");
+      } finally {
+        busy = false;
+        updateButtons();
+      }
+    }
+
+    // Reads and validates the holder's JSON file.
+    async function readHolderFile(file) {
+      let data;
+      try {
+        data = JSON.parse(await file.text());
+      } catch {
+        throw new Error("The uploaded file could not be read as JSON.");
+      }
+      if (typeof data?.credentialID !== "string" || typeof data?.signature !== "string") {
+        throw new Error("The uploaded file must contain a credentialID and a signature.");
+      }
+      return data;
+    }
+
+    function clearVerification() {
+      verifyRun++;
+      for (const id of ["verifyStatus", "verifyResult", "verifyDetails", "verifySignature", "verifyFinal"]) {
+        show(id, "");
+      }
+    }
+
+    async function loadHolderFile() {
+      clearVerification();
+      const file = $("verifyFile").files[0];
+      if (!file) return;
+      const run = verifyRun;
+      try {
+        const data = await readHolderFile(file);
+        if (run !== verifyRun) return;
+        $("verifyId").value = data.credentialID;
+        show("verifyStatus", "File loaded. Enter the raw data, then click Verify.");
+      } catch (error) {
+        if (run !== verifyRun) return;
+        $("verifyFile").value = "";
+        show("verifyStatus", error.message, "error");
+      }
+    }
+
+    // True only if the signature over the presented hash was made by the institution.
+    function isSignedBy(hash, signature, institution) {
+      try {
+        return ethers.verifyMessage(hash, signature) === ethers.getAddress(institution);
+      } catch {
+        return false; // malformed signature
+      }
+    }
+
+    async function verify() {
+      clearVerification();
+      const run = verifyRun;
+      const credentialID = $("verifyId").value;
+      const rawData = $("verifyRaw").value;
+      const file = $("verifyFile").files[0];
+
+      if (!credentialID.trim()) return show("verifyStatus", "Enter a credential ID.", "error");
+      if (!rawData) return show("verifyStatus", "Enter the raw data. The JSON file does not contain it.", "error");
+
+      const presentedHash = computeHash(rawData);
+      $("verifyHash").textContent = presentedHash;
+
+      $("verifyButton").disabled = true;
+      let step = "Reading the file";
+      try {
+        const holderFile = file ? await readHolderFile(file) : null;
+
+        step = "Connecting to Sepolia";
+        show("verifyStatus", "Reading from Sepolia...");
+        // staticNetwork stops ethers retrying network detection forever if the node is unreachable.
+        const sepolia = ethers.Network.from(SEPOLIA_CHAIN_ID);
+        const provider = new ethers.JsonRpcProvider(READ_RPC_URL, sepolia, { staticNetwork: sepolia });
+        const network = await provider.send("eth_chainId", []);
+        if (BigInt(network) !== SEPOLIA_CHAIN_ID) throw new Error("Wrong network: the RPC node is not on Sepolia.");
+        const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
+
+        step = "verifyCredential";
+        const [exists, isValid, hashMatches] = await contract.verifyCredential(credentialID, presentedHash);
+        if (run !== verifyRun) return;
+        show("verifyResult", "exists: " + exists + "\nisValid: " + isValid + "\nhashMatches: " + hashMatches);
+
+        // getCredentialDetails reverts for unknown IDs, so stop here.
+        if (!exists) {
+          show("verifyStatus", "Unknown credential ID.", "error");
+          show("verifyFinal", "NOT AUTHENTIC: unknown credential ID.", "error");
+          return;
+        }
+
+        step = "getCredentialDetails";
+        const [issueTimestamp, issuer, status] = await contract.getCredentialDetails(credentialID);
+        if (run !== verifyRun) return;
+        show("verifyDetails",
+          "Issued: " + new Date(Number(issueTimestamp) * 1000).toLocaleString(undefined, { timeZoneName: "short" }) +
+          "\nIssuer: " + issuer +
+          "\nStatus: " + (STATUS_NAMES[Number(status)] ?? "Unknown"));
+
+        let signatureValid = false;
+        if (holderFile) {
+          step = "Signature check";
+          const institution = await contract.institution();
+          if (run !== verifyRun) return;
+          signatureValid = isSignedBy(presentedHash, holderFile.signature, institution);
+          show("verifySignature",
+            signatureValid ? "Signature valid" : "Signature does not match the institution",
+            signatureValid ? "success" : "error");
+        } else {
+          show("verifySignature", "Signature not checked: no JSON file uploaded.");
+        }
+
+        const reasons = [];
+        if (!isValid) reasons.push("The credential has been revoked.");
+        if (!hashMatches) reasons.push("The raw data does not match the hash stored on-chain.");
+        if (!holderFile) reasons.push("No signature file was uploaded.");
+        else if (!signatureValid) reasons.push("The signature does not match the institution for this raw data.");
+
+        show("verifyStatus", "");
+        if (exists && isValid && hashMatches && signatureValid) {
+          show("verifyFinal", "AUTHENTIC", "success");
+        } else {
+          show("verifyFinal", "NOT AUTHENTIC:\n" + reasons.join("\n"), "error");
+        }
+      } catch (error) {
+        if (run !== verifyRun) return;
+        show("verifyStatus", step + " failed: " + describeError(error), "error");
+        show("verifyFinal", "Verification could not be completed.", "error");
+      } finally {
+        $("verifyButton").disabled = false;
+      }
+    }
+
+    function showPage(name) {
+      for (const page of ["issuer", "verifier"]) {
+        $(page + "Page").classList.toggle("hidden", page !== name);
+        $(page + "Tab").classList.toggle("active", page === name);
+      }
+    }
+
+    $("issuerTab").addEventListener("click", () => showPage("issuer"));
+    $("verifierTab").addEventListener("click", () => showPage("verifier"));
+
+    if (!window.ethers) {
+      show("loadError", "Could not load ethers from the CDN. Check your internet connection and reload.", "error");
+      $("verifyButton").disabled = true;
+      updateButtons();
+    } else {
+      $("connectButton").addEventListener("click", connect);
+      $("issueButton").addEventListener("click", signAndIssue);
+      $("revokeButton").addEventListener("click", revoke);
+      $("verifyButton").addEventListener("click", verify);
+      $("verifyFile").addEventListener("change", loadHolderFile);
+      $("issueRaw").addEventListener("input", () => updateHash("issueRaw", "issueHash"));
+      $("verifyRaw").addEventListener("input", () => {
+        clearVerification();
+        updateHash("verifyRaw", "verifyHash");
+      });
+      $("verifyId").addEventListener("input", clearVerification);
+      // Some browsers keep form values after a reload.
+      updateHash("issueRaw", "issueHash");
+      updateHash("verifyRaw", "verifyHash");
+
+      if (window.ethereum?.on) {
+        window.ethereum.on("accountsChanged", (accounts) => {
+          if (connectedAddress && accounts[0]?.toLowerCase() !== connectedAddress.toLowerCase()) {
+            resetWallet("The wallet account changed. Connect again.");
+          }
+        });
+        window.ethereum.on("chainChanged", (chainId) => {
+          if (connectedAddress && BigInt(chainId) !== SEPOLIA_CHAIN_ID) {
+            resetWallet("Wrong network. Switch MetaMask to Sepolia, then connect again.");
+          }
+        });
+      }
+      updateButtons();
+    }
+  </script>
+</body>
+</html>

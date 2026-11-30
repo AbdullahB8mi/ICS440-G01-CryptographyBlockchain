@@ -1,40 +1,41 @@
 # TODO: ICS 440 Group G01
 
-Current state: the contract `CredentialRegistry` is deployed and verified on Sepolia (`0x05F8D2d2548C1Afd99C4cC1635ddb43A1e1346f5`). One credential has been issued, verified, and revoked. The sample data is in `data/sample_credentials.json`.
+Current state: `CredentialRegistry` is deployed and verified on Sepolia (`0x05F8D2d2548C1Afd99C4cC1635ddb43A1e1346f5`). The issuer and verifier pages in `frontend/index.html` have been tested end to end. Read the README first for the group parameters and transaction hashes.
 
-Read the README first for the group parameters and transaction hashes.
+## Done
 
-## Frontend (`frontend/`)
+- Contract written, deployed, and source verified
+- Sample data in `data/sample_credentials.json`
+- Frontend issuer and verifier pages, tested end to end (issue, verify AUTHENTIC, altered data, revoke, verify after revoke, unknown ID)
+- Non-institution issue rejected by the contract (report scenario 6)
+- Rejected MetaMask request handled
 
-- [ ] Issuer page: connect MetaMask, issue a credential, and revoke one. Only the institution wallet should be able to do this.
-- [ ] Verifier page: look up a credential ID and show `exists`, `isValid`, `hashMatches`, and the status from `getCredentialDetails`.
-- [ ] Show a clear result only when `exists`, `isValid`, and `hashMatches` are all true. Map status `0` to Active and `1` to Revoked.
-- [ ] Set the contract address and ABI in one config file.
+## Remaining
 
-## Non-institution test (report scenario 6)
+### Frontend (`frontend/index.html`)
 
-- [ ] Create a second MetaMask account on Sepolia, fund it from the faucet, and try `issueCredential` from it.
-- [ ] Expect the transaction to fail. Record the error and the transaction hash, if one was created.
-- [ ] Send the result to the person writing the report.
+- [ ] Wrong-network check: switch MetaMask to Ethereum Mainnet, click Connect MetaMask, confirm the wrong-network message, then switch back to Sepolia.
+- [ ] Check the layout at phone width (375px in browser developer tools).
+- [ ] Status badges: Active and Revoked currently appear as plain text. Styled badges need a small JavaScript change, which should be agreed first.
 
-
-## Report (`docs/`, due December 10)
-
-The report is in Word. Yellow highlights mark the sections still to be written.
+### Report (`docs/`, due December 10)
 
 - [ ] Section 2 (System Architecture): add a diagram of the three roles and the flow.
-- [ ] Section 6 (Frontend): describe the issuer and verifier pages, and add screenshots once built.
-- [ ] Section 7, scenario 6: add the result of the non-institution test.
-- [ ] Section 8, last bullet: describe how the signature is verified. The contract does not check the signature on-chain.
-- [ ] Section 9 (Conclusion): summarize what works, what was tested, and the limitations.
-- [ ] Trim the body to 6 pages or fewer.
+- [ ] Section 6 (Frontend): describe the issuer and verifier pages, and add screenshots.
+- [ ] Section 8, last bullet: describe the signature check. It's done off-chain, by the verifier page, using the holder's JSON file.
+- [ ] Section 9 (Conclusion): what works, what was tested, and the limitations.
+- [ ] Trim the body to 6 pages or fewer. It's currently 7. Check the page limit with Dr. Fakhri Alam Khan.
 - [ ] Remove all yellow highlights and "[TO COMPLETE]" text before saving the PDF.
-- [ ] Name the PDF `ICS440_202180530_202272600_202362930_ProjectReport.pdf` and submit it through Gradescope by December 10.
+- [ ] Name the PDF `ICS440_202180530_202272600_202362930_ProjectReport.pdf`, confirm with Mr. Inam, and submit it through Gradescope by December 10.
 
-## Demo (December 11)
+### Demo (December 11)
 
-## Known limitations
+
+## Known limitations (also in report Section 8)
 
 - The salt is the public instCode, so a guessed credential can be checked against its hash.
 - One institution wallet controls issuing and revoking.
-- Issue and revoke transactions are listed on Etherscan as `Redeem Delegations` because MetaMask routed them through EIP-7702.
+- The signature covers only the hash, not the credential ID or holder address.
+- Issue and revoke transactions sent through MetaMask appear on Etherscan as `Redeem Delegations`.
+- The verifier uses a public RPC node. It receives the credential ID and hash, not the raw data.
+- The downloaded JSON file is the only copy of the signature. If it's lost, that credential ID can't be reissued.
