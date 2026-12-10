@@ -1,241 +1,260 @@
 <!--
-  How to open: double-click this file. It needs an internet connection (ethers CDN and Sepolia).
-  If MetaMask does not work on a double-clicked file, run this from the project folder:
-      python -m http.server 8000 --bind 127.0.0.1
-  then open http://localhost:8000/frontend/index.html
-  (In Chrome, you can instead enable "Allow access to file URLs" in the MetaMask extension details.)
+How to open: double-click this file. It needs an internet connection (CDN scripts and Sepolia).
+If MetaMask or the camera does not work on a double-clicked file, run this from the project folder:
+python -m http.server 8000 --bind 127.0.0.1
+then open http://localhost:8000/frontend/index.html
+(In Chrome, you can instead enable "Allow access to file URLs" in the MetaMask extension details.)
 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KFUPM-43240dc0 Credential Registry</title>
-  <style>
-    /* Theme colours: change them here */
-    :root {
-      --bg: #0b1220;
-      --card: #111c33;
-      --border: #1f2d4a;
-      --text: #e6edf7;
-      --muted: #8da2c0;
-      --accent: #5b9bff;
-      --accent-hover: #7db0ff;
-      --accent-tint: rgba(91, 155, 255, 0.14);
-      --accent-ring: rgba(91, 155, 255, 0.35);
-      --on-accent: #0b1220;
-      --success: #2fbf71;
-      --success-tint: #0f2e24;
-      --error: #f06b6b;
-      --error-tint: #351a24;
-      --disabled: #2a3750;
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      color-scheme: dark;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KFUPM-43240dc0 Credential Registry</title>
+<style>
+/* Theme colours: change them here */
+:root {
+  --bg: #0b1220;
+  --card: #111c33;
+  --border: #1f2d4a;
+  --text: #e6edf7;
+  --muted: #8da2c0;
+  --accent: #5b9bff;
+  --accent-hover: #7db0ff;
+  --accent-tint: rgba(91, 155, 255, 0.14);
+  --accent-ring: rgba(91, 155, 255, 0.35);
+  --on-accent: #0b1220;
+  --success: #2fbf71;
+  --success-tint: #0f2e24;
+  --error: #f06b6b;
+  --error-tint: #351a24;
+  --disabled: #2a3750;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
 
-    /* Base */
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      font-size: 15px;
-      line-height: 1.45;
-    }
-    .container { max-width: 1160px; margin: 0 auto; padding: 12px 20px; }
-    h1 { margin: 0; font-size: 1.4rem; line-height: 1.25; letter-spacing: -0.02em; }
-    h2 { margin: 0; font-size: 1.05rem; line-height: 1.35; }
-    p { margin: 8px 0 0; }
+/* Base */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.container { max-width: 1160px; margin: 0 auto; padding: 12px 20px; }
+h1 { margin: 0; font-size: 1.4rem; line-height: 1.25; letter-spacing: -0.02em; }
+h2 { margin: 0; font-size: 1.05rem; line-height: 1.35; }
+p { margin: 8px 0 0; }
+a { color: var(--accent); }
 
-    /* Header */
-    .app-header { text-align: center; margin-bottom: 12px; }
-    .meta { margin-top: 4px; color: var(--muted); font-size: 0.78rem; }
-    .meta strong { font-weight: 600; }
+/* Header */
+.app-header { text-align: center; margin-bottom: 12px; }
+.meta { margin-top: 4px; color: var(--muted); font-size: 0.78rem; }
+.meta strong { font-weight: 600; }
 
-    /* Tabs (segmented control) */
-    .segmented {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      max-width: 360px;
-      margin: 0 auto 12px;
-      padding: 3px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-    }
-    .segmented button {
-      min-height: 34px;
-      border: 0;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--muted);
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .segmented button:hover { color: var(--text); }
-    .segmented button.active { background: var(--accent); color: var(--on-accent); }
+/* Tabs (segmented control) */
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 4px;
+  max-width: 480px;
+  margin: 0 auto 12px;
+  padding: 3px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+}
+.segmented button {
+  min-height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.segmented button:hover { color: var(--text); }
+.segmented button.active { background: var(--accent); color: var(--on-accent); }
 
-    /* Cards */
-    .card {
-      padding: 18px 20px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: var(--shadow);
-    }
-    .hint { color: var(--muted); font-size: 0.8125rem; }
+/* Cards */
+.card {
+  padding: 18px 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.hint { color: var(--muted); font-size: 0.8125rem; }
 
-    /* Issuer: wallet bar above the two cards */
-    .wallet-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px 16px;
-      margin-bottom: 12px;
-      padding: 7px 16px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-    .wallet-bar h2 { font-size: 0.95rem; }
-    .wallet-bar .btn { min-height: 36px; margin: 0 0 0 auto; padding: 6px 16px; }
-    .wallet-bar .message:not(:empty) { flex-basis: 100%; margin: 0; padding: 6px 12px; }
+/* Issuer: wallet bar above the cards */
+.wallet-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+  padding: 7px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.wallet-bar h2 { font-size: 0.95rem; }
+.wallet-bar .btn { min-height: 36px; margin: 0 0 0 auto; padding: 6px 16px; }
+.wallet-bar .message:not(:empty) { flex-basis: 100%; margin: 0; padding: 6px 12px; }
 
-    /* Issuer: stacked by default, two equal columns on wide screens */
-    .issuer-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    .issuer-grid .card { display: flex; flex-direction: column; }
-    .issuer-grid .btn { align-self: flex-start; margin-top: auto; }
-    .issuer-grid .hash-line, #revokeId { margin-bottom: 12px; } /* space above the bottom button */
-    .issuer-grid textarea { height: 62px; min-height: 62px; }
-    .issuer-grid .card { padding-top: 14px; padding-bottom: 14px; }
-    .issuer-grid input { padding-top: 5px; padding-bottom: 5px; }
-    @media (min-width: 1000px) {
-      .issuer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
+/* Issuer: stacked by default, two equal columns on wide screens */
+.issuer-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.issuer-grid .card { display: flex; flex-direction: column; }
+.issuer-grid .btn { align-self: flex-start; margin-top: auto; }
+.issuer-grid .hash-line, #revokeId { margin-bottom: 12px; } /* space above the bottom button */
+.issuer-grid textarea { height: 62px; min-height: 62px; }
+.issuer-grid .card { padding-top: 14px; padding-bottom: 14px; }
+.issuer-grid input { padding-top: 5px; padding-bottom: 5px; }
+.issuer-grid .wide { grid-column: 1 / -1; }
+@media (min-width: 1000px) {
+  .issuer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
-    /* Verifier: single centred column */
-    #verifierPage { max-width: 720px; margin: 0 auto; }
+/* Holder and Verifier: single centred column */
+#verifierPage, #holderPage { max-width: 720px; margin: 0 auto; }
 
-    /* Form fields */
-    label { display: block; margin: 10px 0 4px; font-size: 0.8125rem; font-weight: 600; }
-    input, textarea {
-      display: block;
-      width: 100%;
-      padding: 7px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--bg);
-      color: var(--text);
-      font: inherit;
-      font-size: 1rem; /* 16px or more stops iOS zooming on focus */
-    }
-    textarea { min-height: 76px; resize: vertical; }
-    input::placeholder { color: var(--muted); }
-    input:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-ring);
-    }
-    input[type="file"] { padding: 8px; border-style: dashed; font-size: 0.875rem; }
-    input[type="file"]::file-selector-button {
-      margin-right: 12px;
-      padding: 6px 14px;
-      border: 1px solid var(--accent);
-      border-radius: 6px;
-      background: transparent;
-      color: var(--accent);
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-    }
+/* Form fields */
+label { display: block; margin: 10px 0 4px; font-size: 0.8125rem; font-weight: 600; }
+input, textarea {
+  display: block;
+  width: 100%;
+  padding: 7px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem; /* 16px or more stops iOS zooming on focus */
+}
+textarea { min-height: 76px; resize: vertical; }
+input::placeholder { color: var(--muted); }
+input:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+input[type="file"] { padding: 8px; border-style: dashed; font-size: 0.875rem; }
+input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 6px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
 
-    /* Computed and presented hash */
-    .hash-line {
-      margin-top: 10px;
-      padding: 7px 11px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      color: var(--muted);
-      font-size: 0.78rem;
-    }
-    .hash-line .mono { color: var(--text); }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; word-break: break-all; }
+/* Computed and presented hash */
+.hash-line {
+  margin-top: 10px;
+  padding: 7px 11px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.hash-line .mono { color: var(--text); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; word-break: break-all; }
 
-    /* Buttons */
-    .btn {
-      min-height: 40px;
-      margin-top: 14px;
-      padding: 8px 20px;
-      border: 1px solid var(--accent);
-      border-radius: 8px;
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-primary { background: var(--accent); color: var(--on-accent); }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
-    .btn-secondary { background: transparent; color: var(--accent); }
-    .btn-secondary:hover:not(:disabled) { background: var(--accent-tint); }
-    .btn:disabled { background: var(--disabled); border-color: var(--disabled); color: var(--muted); cursor: not-allowed; }
-    button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* Buttons */
+.btn {
+  min-height: 40px;
+  margin-top: 14px;
+  padding: 8px 20px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-secondary { background: transparent; color: var(--accent); }
+.btn-secondary:hover:not(:disabled) { background: var(--accent-tint); }
+.btn:disabled { background: var(--disabled); border-color: var(--disabled); color: var(--muted); cursor: not-allowed; }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 0 10px; }
+.inline-row { display: flex; gap: 10px; align-items: flex-end; }
+.inline-row > div { flex: 1; }
+.inline-row .btn { margin-top: 0; }
 
-    /* Messages and result blocks */
-    .message { white-space: pre-wrap; overflow-wrap: anywhere; }
-    .message:not(:empty) {
-      margin: 12px 0 0;
-      padding: 9px 13px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.85rem;
-    }
-    .message:empty { display: none; }
-    .message.error { background: var(--error-tint); border-color: var(--error); color: var(--error); }
-    .message.success { background: var(--success-tint); border-color: var(--success); color: var(--success); }
+/* QR codes */
+.qr-area { margin-top: 12px; }
+.qr-area:empty { display: none; }
+.qr-area .btn { margin-top: 10px; align-self: auto; }
+.qr-box { display: inline-block; padding: 10px; background: #ffffff; border-radius: 10px; line-height: 0; }
+.qr-box canvas { width: 220px; height: 220px; image-rendering: pixelated; }
+#qrReader { width: 100%; max-width: 360px; margin-top: 12px; }
+#qrReader:empty { display: none; }
 
-    /* Verification badges: signature check and final result */
-    #verifySignature:not(:empty), #verifyFinal:not(:empty) {
-      display: table; /* shrinks the badge to fit its text */
-      max-width: 100%;
-      font-weight: 700;
-    }
-    #verifySignature:not(:empty) { padding: 5px 14px; border-radius: 18px; }
-    #verifySignature:not(.error):not(.success):not(:empty) { background: var(--disabled); border-color: var(--disabled); color: var(--text); }
-    #verifyFinal:not(:empty) { margin-top: 16px; padding: 10px 20px; border-radius: 22px; font-size: 1.0625rem; }
+/* Messages and result blocks */
+.message { white-space: pre-wrap; overflow-wrap: anywhere; }
+.message:not(:empty) {
+  margin: 12px 0 0;
+  padding: 9px 13px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+.message:empty { display: none; }
+.message.error { background: var(--error-tint); border-color: var(--error); color: var(--error); }
+.message.success { background: var(--success-tint); border-color: var(--success); color: var(--success); }
 
-    /* Page switching */
-    .hidden { display: none; }
+/* Verification badges: signature check and final result */
+#verifySignature:not(:empty), #verifyFinal:not(:empty) {
+  display: table; /* shrinks the badge to fit its text */
+  max-width: 100%;
+  font-weight: 700;
+}
+#verifySignature:not(:empty) { padding: 5px 14px; border-radius: 18px; }
+#verifySignature:not(.error):not(.success):not(:empty) { background: var(--disabled); border-color: var(--disabled); color: var(--text); }
+#verifyFinal:not(:empty) { margin-top: 16px; padding: 10px 20px; border-radius: 22px; font-size: 1.0625rem; }
 
-    /* Phones */
-    @media (max-width: 599.98px) {
-      .container { padding: 12px 10px 24px; }
-      h1 { font-size: 1.25rem; }
-      .card { padding: 14px 12px; }
-      .wallet-bar { padding: 10px 12px; }
-      .segmented { max-width: none; }
-      .btn { width: 100%; }
-      .wallet-bar .btn { margin: 0; }
-      .issuer-grid .btn { align-self: stretch; }
-    }
-  </style>
+/* Page switching */
+.hidden { display: none !important; }
+
+/* Phones */
+@media (max-width: 599.98px) {
+  .container { padding: 12px 10px 24px; }
+  h1 { font-size: 1.25rem; }
+  .card { padding: 14px 12px; }
+  .wallet-bar { padding: 10px 12px; }
+  .segmented { max-width: none; }
+  .btn { width: 100%; }
+  .wallet-bar .btn { margin: 0; }
+  .issuer-grid .btn { align-self: stretch; }
+  .inline-row { flex-direction: column; align-items: stretch; }
+  .inline-row .btn { margin-top: 10px; }
+}
+</style>
 </head>
 <body>
-  <main class="container">
+<main class="container">
   <header class="app-header">
-  <h1>Academic Credential Registry</h1>
-  <p class="meta">
-    Institution: <strong>KFUPM-43240dc0</strong><br>
-    Sepolia contract: <span class="mono">0x05F8D2d2548C1Afd99C4cC1635ddb43A1e1346f5</span>
-  </p>
+    <h1>Academic Credential Registry</h1>
+    <p class="meta">
+      Institution: <strong>KFUPM-43240dc0</strong><br>
+      Sepolia contract: <span class="mono">0x05F8D2d2548C1Afd99C4cC1635ddb43A1e1346f5</span>
+      <span id="feeMeta"></span>
+    </p>
   </header>
   <p id="loadError" class="message error"></p>
 
   <nav class="segmented">
     <button type="button" id="issuerTab" class="active">Issuer</button>
+    <button type="button" id="holderTab">Holder</button>
     <button type="button" id="verifierTab">Verifier</button>
   </nav>
 
@@ -248,457 +267,839 @@
     </section>
 
     <div class="issuer-grid">
-    <section class="card">
-      <h2>Issue a credential</h2>
-      <p class="hint">The credential ID is public on the blockchain. Do not put names or student numbers in it.</p>
-      <label for="issueId">Credential ID</label>
-      <input id="issueId" type="text" autocomplete="off">
-      <label for="issueRaw">Raw data (hashed exactly as typed, never sent on-chain)</label>
-      <textarea id="issueRaw" rows="3"></textarea>
-      <label for="issueHolder">Holder address</label>
-      <input id="issueHolder" type="text" autocomplete="off" placeholder="0x...">
-      <p class="hash-line">Computed hash: <span id="issueHash" class="mono">(enter raw data)</span></p>
-      <button type="button" id="issueButton" class="btn btn-primary" disabled>Sign and issue</button>
-      <p id="issueStatus" class="message"></p>
-    </section>
+      <section class="card">
+        <h2>Issue a credential</h2>
+        <p class="hint">The credential ID is public on the blockchain. Do not put names or student numbers in it.</p>
+        <label for="issueId">Credential ID</label>
+        <input id="issueId" type="text" autocomplete="off">
+        <label for="issueRaw">Raw data (hashed exactly as typed, never sent on-chain)</label>
+        <textarea id="issueRaw" rows="3"></textarea>
+        <label for="issueHolder">Holder address</label>
+        <input id="issueHolder" type="text" autocomplete="off" placeholder="0x...">
+        <p class="hash-line">Computed hash: <span id="issueHash" class="mono">(enter raw data)</span></p>
+        <button type="button" id="issueButton" class="btn btn-primary" disabled>Sign and issue</button>
+        <p id="issueStatus" class="message"></p>
+        <div id="issueQr" class="qr-area"></div>
+      </section>
 
-    <section class="card">
-      <h2>Revoke a credential</h2>
-      <label for="revokeId">Credential ID</label>
-      <input id="revokeId" type="text" autocomplete="off">
-      <button type="button" id="revokeButton" class="btn btn-secondary" disabled>Revoke</button>
-      <p id="revokeStatus" class="message"></p>
-    </section>
+      <section class="card">
+        <h2>Revoke a credential</h2>
+        <label for="revokeId">Credential ID</label>
+        <input id="revokeId" type="text" autocomplete="off">
+        <button type="button" id="revokeButton" class="btn btn-secondary" disabled>Revoke</button>
+        <p id="revokeStatus" class="message"></p>
+      </section>
+
+      <section id="feeAdminCard" class="card wide hidden">
+        <h2>Verification fees (VerificationFee contract)</h2>
+        <p class="hint">Verifiers pay this fee to record a verification on-chain. Fees stay in the contract until the institution withdraws them.</p>
+        <p id="feeInfo" class="message"></p>
+        <div class="inline-row">
+          <div>
+            <label for="newFee">New fee (SepoliaETH)</label>
+            <input id="newFee" type="text" autocomplete="off" placeholder="0.0001">
+          </div>
+          <button type="button" id="setFeeButton" class="btn btn-secondary" disabled>Set fee</button>
+          <button type="button" id="withdrawButton" class="btn btn-secondary" disabled>Withdraw fees</button>
+        </div>
+        <p id="feeAdminStatus" class="message"></p>
+      </section>
     </div>
   </div>
 
-  <!-- Page 2: Verifier -->
+  <!-- Page 2: Holder -->
+  <div id="holderPage" class="hidden">
+    <section class="card">
+      <h2>Holder (no wallet needed)</h2>
+      <p class="hint">Upload the JSON file you received when your credential was issued. This page turns it into a QR code that a verifier can scan. The QR holds the credential ID and the institution's signature, never your personal data.</p>
+      <label for="holderFile">Your credential JSON file</label>
+      <input id="holderFile" type="file" accept=".json,application/json">
+      <p id="holderStatus" class="message"></p>
+      <div id="holderQr" class="qr-area"></div>
+    </section>
+  </div>
+
+  <!-- Page 3: Verifier -->
   <div id="verifierPage" class="hidden">
     <section class="card">
       <h2>Verifier (no wallet needed)</h2>
-      <label for="verifyFile">Holder's JSON file (needed for the signature check)</label>
+      <p class="hint">Load the holder's signature by scanning their QR code or uploading their JSON file, then type the data printed on their certificate.</p>
+      <div class="btn-row">
+        <button type="button" id="scanButton" class="btn btn-secondary">Scan QR with camera</button>
+        <button type="button" id="qrImageButton" class="btn btn-secondary">Upload QR image</button>
+        <button type="button" id="stopScanButton" class="btn btn-secondary hidden">Stop camera</button>
+      </div>
+      <input id="qrImageFile" type="file" accept="image/*" class="hidden">
+      <div id="qrReader"></div>
+      <label for="verifyFile">Or the holder's JSON file</label>
       <input id="verifyFile" type="file" accept=".json,application/json">
       <label for="verifyId">Credential ID</label>
       <input id="verifyId" type="text" autocomplete="off">
       <label for="verifyRaw">Raw data</label>
       <textarea id="verifyRaw" rows="3"></textarea>
       <p class="hash-line">Presented hash: <span id="verifyHash" class="mono">(enter raw data)</span></p>
-      <button type="button" id="verifyButton" class="btn btn-primary">Verify</button>
+      <div class="btn-row">
+        <button type="button" id="verifyButton" class="btn btn-primary">Verify</button>
+        <button type="button" id="paidVerifyButton" class="btn btn-secondary hidden">Pay fee and record on-chain</button>
+      </div>
       <p id="verifyStatus" class="message"></p>
       <div id="verifyResult" class="message"></div>
       <div id="verifyDetails" class="message"></div>
       <p id="verifySignature" class="message"></p>
       <p id="verifyFinal" class="message"></p>
+      <p id="paidStatus" class="message"></p>
     </section>
   </div>
-  </main>
+</main>
 
-  <script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
-  <script>
-    "use strict";
+<script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+"use strict";
 
-    const CONTRACT_ADDRESS = "0x05F8D2d2548C1Afd99C4cC1635ddb43A1e1346f5";
-    const SEPOLIA_CHAIN_ID = 11155111n;
-    const SALT = "43240dc0";
-    // Public Sepolia node used by the verifier, so that it works without a wallet.
-    const READ_RPC_URL = "https://ethereum-sepolia-rpc.publicnode.com";
+const CONTRACT_ADDRESS = "0x05F8D2d2548C1Afd99C4cC1635ddb43A1e1346f5";
+// Address of the deployed VerificationFee contract (bonus). Leave empty to hide the fee features.
+const FEE_CONTRACT_ADDRESS = "0xE384f4a074D2D815CEb2D23221F5A35E47C8e494";
+const INSTITUTION_NAME = "KFUPM-43240dc0";
+const SEPOLIA_CHAIN_ID = 11155111n;
+const SALT = "43240dc0";
+// Public Sepolia node used by the verifier, so that it works without a wallet.
+const READ_RPC_URL = "https://ethereum-sepolia-rpc.publicnode.com";
+const EXPLORER_TX_URL = "https://sepolia.etherscan.io/tx/";
 
-    // Taken from contracts/CredentialRegistry.sol (the Status enum is a uint8 in the ABI).
-    const ABI = [
-      "function institution() view returns (address)",
-      "function issueCredential(string credentialID, bytes32 credentialHash, address holderAddress)",
-      "function revokeCredential(string credentialID)",
-      "function verifyCredential(string credentialID, bytes32 presentedHash) view returns (bool exists, bool isValid, bool hashMatches)",
-      "function getCredentialDetails(string credentialID) view returns (uint256 issueTimestamp, address issuer, uint8 status)",
-      "event CredentialIssued(string credentialID, bytes32 credentialHash, address indexed issuer, address indexed holder, uint256 issueTimestamp)",
-      "event CredentialRevoked(string credentialID, address indexed issuer)"
-    ];
-    const STATUS_NAMES = ["Active", "Revoked"];
+// Taken from contracts/CredentialRegistry.sol (the Status enum is a uint8 in the ABI).
+const ABI = [
+  "function institution() view returns (address)",
+  "function issueCredential(string credentialID, bytes32 credentialHash, address holderAddress)",
+  "function revokeCredential(string credentialID)",
+  "function verifyCredential(string credentialID, bytes32 presentedHash) view returns (bool exists, bool isValid, bool hashMatches)",
+  "function getCredentialDetails(string credentialID) view returns (uint256 issueTimestamp, address issuer, uint8 status)",
+  "event CredentialIssued(string credentialID, bytes32 credentialHash, address indexed issuer, address indexed holder, uint256 issueTimestamp)",
+  "event CredentialRevoked(string credentialID, address indexed issuer)"
+];
+// Taken from contracts/VerificationFee.sol.
+const FEE_ABI = [
+  "function fee() view returns (uint256)",
+  "function totalRequests() view returns (uint256)",
+  "function requestVerification(string credentialID, bytes32 presentedHash) payable returns (bool exists, bool isValid, bool hashMatches)",
+  "function setFee(uint256 newFee)",
+  "function withdrawFees()",
+  "event VerificationRequested(uint256 indexed requestId, address indexed verifier, string credentialID, bytes32 presentedHash, bool exists, bool isValid, bool hashMatches, uint256 feePaid)"
+];
+const STATUS_NAMES = ["Active", "Revoked"];
+const QR_KIND = "kfupm-credential";
 
-    let connectedAddress = null; // set once a wallet on Sepolia is connected
-    let isInstitution = false;
-    let busy = false;
-    let verifyRun = 0;           // used to discard outdated verification results
+let connectedAddress = null; // set once a wallet on Sepolia is connected
+let isInstitution = false;
+let busy = false;
+let verifyRun = 0; // used to discard outdated verification results
+let qrHolder = null; // { credentialID, signature } from a scanned QR code
+let scanner = null; // camera scanner while it is running
 
-    const $ = (id) => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
+const hasFeeContract = () => FEE_CONTRACT_ADDRESS !== "";
 
-    function show(id, text, type) {
-      const element = $(id);
-      element.textContent = text;
-      element.classList.remove("error", "success");
-      if (type) element.classList.add(type);
+function show(id, text, type) {
+  const element = $(id);
+  element.textContent = text;
+  element.classList.remove("error", "success");
+  if (type) element.classList.add(type);
+}
+
+// show() plus a link to the transaction on the block explorer.
+function showTx(id, text, type, txHash) {
+  show(id, text, type);
+  if (!txHash) return;
+  const link = document.createElement("a");
+  link.href = EXPLORER_TX_URL + txHash;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = "View on Etherscan";
+  $(id).append("\n", link);
+}
+
+function computeHash(rawData) {
+  return ethers.keccak256(ethers.toUtf8Bytes(SALT + rawData));
+}
+
+function updateHash(inputId, outputId) {
+  const rawData = $(inputId).value;
+  $(outputId).textContent = rawData && window.ethers ? computeHash(rawData) : "(enter raw data)";
+}
+
+function describeError(error) {
+  const code = error?.code;
+  const innerCode = error?.info?.error?.code ?? error?.error?.code;
+  const text = [error?.reason, error?.shortMessage, error?.message].filter(Boolean).join(" ");
+
+  if (code === "ACTION_REJECTED" || code === 4001 || innerCode === 4001) {
+    return "You rejected the request in MetaMask.";
+  }
+  if (code === -32002 || innerCode === -32002) {
+    return "MetaMask already has a pending request. Open MetaMask and finish it.";
+  }
+  if (text.includes("Unknown credential ID")) return "Unknown credential ID.";
+  if (text.includes("Credential ID already exists")) return "This credential ID already exists.";
+  if (text.includes("Caller is not the institution")) return "The connected wallet is not the institution.";
+  if (text.includes("Send exactly the verification fee")) return "The fee sent does not match the current fee. Try again.";
+  if (text.includes("No fees to withdraw")) return "There are no fees to withdraw.";
+  if (code === "INSUFFICIENT_FUNDS") return "Not enough Sepolia ETH to pay for gas.";
+  if (code === "NETWORK_ERROR" || code === "SERVER_ERROR" || code === "TIMEOUT") {
+    return "Network error. Check your connection and try again. (" + (error.shortMessage || error.message) + ")";
+  }
+  if (code === "BAD_DATA") {
+    return "The contract returned no readable data. Check the contract address and network.";
+  }
+  return error?.reason || error?.shortMessage || error?.message || String(error);
+}
+
+function updateButtons() {
+  $("connectButton").disabled = busy || !window.ethers;
+  $("issueButton").disabled = busy || !isInstitution;
+  $("revokeButton").disabled = busy || !isInstitution;
+  $("setFeeButton").disabled = busy || !isInstitution;
+  $("withdrawButton").disabled = busy || !isInstitution;
+}
+
+function resetWallet(message) {
+  connectedAddress = null;
+  isInstitution = false;
+  show("walletStatus", message, "error");
+  updateButtons();
+}
+
+// Read-only connection to Sepolia, used without a wallet.
+async function getReadProvider() {
+  // staticNetwork stops ethers retrying network detection forever if the node is unreachable.
+  const sepolia = ethers.Network.from(SEPOLIA_CHAIN_ID);
+  const provider = new ethers.JsonRpcProvider(READ_RPC_URL, sepolia, { staticNetwork: sepolia });
+  const network = await provider.send("eth_chainId", []);
+  if (BigInt(network) !== SEPOLIA_CHAIN_ID) throw new Error("Wrong network: the RPC node is not on Sepolia.");
+  return provider;
+}
+
+// Returns the signer and contracts after checking MetaMask and the network.
+async function getWallet() {
+  if (!window.ethereum) {
+    throw new Error("MetaMask is not installed, or it cannot access this page (see the comment at the top of the file).");
+  }
+  await window.ethereum.request({ method: "eth_requestAccounts" });
+  const provider = new ethers.BrowserProvider(window.ethereum);
+  const network = await provider.getNetwork();
+  if (network.chainId !== SEPOLIA_CHAIN_ID) {
+    throw new Error("Wrong network (chain ID " + network.chainId + "). Switch MetaMask to Sepolia (chain ID 11155111).");
+  }
+  const signer = await provider.getSigner();
+  const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+  const feeContract = hasFeeContract() ? new ethers.Contract(FEE_CONTRACT_ADDRESS, FEE_ABI, signer) : null;
+  return { signer, contract, feeContract, address: await signer.getAddress() };
+}
+
+// getWallet() plus the check that the connected account is the institution.
+async function getInstitutionWallet() {
+  const wallet = await getWallet();
+  const institution = await wallet.contract.institution();
+  connectedAddress = wallet.address;
+  isInstitution = ethers.getAddress(wallet.address) === ethers.getAddress(institution);
+  if (isInstitution) {
+    show("walletStatus", "Connected as the institution: " + wallet.address, "success");
+  } else {
+    show("walletStatus",
+      "Connected: " + wallet.address + "\nInstitution: " + institution +
+      "\nThis is not the institution wallet. Issue, revoke and fee actions are disabled.", "error");
+  }
+  return wallet;
+}
+
+async function connect() {
+  busy = true;
+  updateButtons();
+  show("walletStatus", "Connecting...");
+  try {
+    await getInstitutionWallet();
+  } catch (error) {
+    resetWallet(describeError(error));
+  } finally {
+    busy = false;
+    updateButtons();
+  }
+}
+
+// Waits for confirmation. A sped-up (repriced) transaction still counts as success.
+async function waitForConfirmation(tx) {
+  try {
+    return await tx.wait();
+  } catch (error) {
+    if (error.code === "TRANSACTION_REPLACED" && !error.cancelled && error.receipt.status === 1) {
+      return error.receipt;
     }
-
-    function computeHash(rawData) {
-      return ethers.keccak256(ethers.toUtf8Bytes(SALT + rawData));
+    if (error.code === "TRANSACTION_REPLACED") {
+      throw new Error("The transaction was cancelled or replaced in MetaMask.");
     }
+    throw error;
+  }
+}
 
-    function updateHash(inputId, outputId) {
-      const rawData = $(inputId).value;
-      $(outputId).textContent = rawData && window.ethers ? computeHash(rawData) : "(enter raw data)";
+function downloadBlob(filename, blob) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function downloadJson(filename, data) {
+  downloadBlob(filename, new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+}
+
+/* ---------- QR codes (bonus) ---------- */
+
+// The QR holds what the JSON file holds for the signature check, and no personal data.
+function qrPayload(credentialID, signature) {
+  return JSON.stringify({
+    kind: QR_KIND,
+    institution: INSTITUTION_NAME,
+    contract: CONTRACT_ADDRESS,
+    credentialID,
+    signature
+  });
+}
+
+// Draws the QR code on a canvas, 6 pixels per module with a 4-module quiet zone.
+function drawQr(text) {
+  const qr = qrcode(0, "M");
+  qr.addData(text, "Byte");
+  qr.make();
+  const count = qr.getModuleCount();
+  const scale = 6;
+  const quiet = 4;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = (count + quiet * 2) * scale;
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = "#000000";
+  for (let row = 0; row < count; row++) {
+    for (let col = 0; col < count; col++) {
+      if (qr.isDark(row, col)) context.fillRect((col + quiet) * scale, (row + quiet) * scale, scale, scale);
     }
+  }
+  return canvas;
+}
 
-    function describeError(error) {
-      const code = error?.code;
-      const innerCode = error?.info?.error?.code ?? error?.error?.code;
-      const text = [error?.reason, error?.shortMessage, error?.message].filter(Boolean).join(" ");
+// Shows a QR code for the credential in a .qr-area element, with a download button.
+function renderQr(areaId, credentialID, signature) {
+  const area = $(areaId);
+  area.textContent = "";
+  if (!window.qrcode) {
+    area.append(Object.assign(document.createElement("p"),
+      { className: "message error", textContent: "Could not load the QR library from the CDN." }));
+    return;
+  }
+  const canvas = drawQr(qrPayload(credentialID, signature));
+  canvas.setAttribute("aria-label", "QR code for credential " + credentialID);
+  const box = document.createElement("div");
+  box.className = "qr-box";
+  box.append(canvas);
+  const caption = document.createElement("p");
+  caption.className = "hint";
+  caption.textContent = "QR for " + credentialID + ": credential ID and institution signature only.";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-secondary";
+  button.textContent = "Download QR (PNG)";
+  button.addEventListener("click", () => canvas.toBlob((blob) => downloadBlob(credentialID + "-qr.png", blob), "image/png"));
+  const column = document.createElement("div");
+  column.append(box, caption, button);
+  area.append(column);
+}
 
-      if (code === "ACTION_REJECTED" || code === 4001 || innerCode === 4001) {
-        return "You rejected the request in MetaMask.";
-      }
-      if (code === -32002 || innerCode === -32002) {
-        return "MetaMask already has a pending request. Open MetaMask and finish it.";
-      }
-      if (text.includes("Unknown credential ID")) return "Unknown credential ID.";
-      if (text.includes("Credential ID already exists")) return "This credential ID already exists.";
-      if (text.includes("Caller is not the institution")) return "The connected wallet is not the institution.";
-      if (code === "INSUFFICIENT_FUNDS") return "Not enough Sepolia ETH to pay for gas.";
-      if (code === "NETWORK_ERROR" || code === "SERVER_ERROR" || code === "TIMEOUT") {
-        return "Network error. Check your connection and try again. (" + (error.shortMessage || error.message) + ")";
-      }
-      if (code === "BAD_DATA") {
-        return "The contract returned no readable data. Check the contract address and network.";
-      }
-      return error?.reason || error?.shortMessage || error?.message || String(error);
-    }
+// Accepts our JSON payload, or a bare credential ID.
+function parseQr(text) {
+  const trimmed = String(text).trim();
+  if (!trimmed.startsWith("{")) {
+    if (!trimmed) throw new Error("The QR code is empty.");
+    return { credentialID: trimmed, signature: null };
+  }
+  let data;
+  try {
+    data = JSON.parse(trimmed);
+  } catch {
+    throw new Error("The QR code is not a credential QR.");
+  }
+  if (data?.kind !== QR_KIND || typeof data.credentialID !== "string" || typeof data.signature !== "string") {
+    throw new Error("The QR code is not a credential QR.");
+  }
+  if (typeof data.contract !== "string" || data.contract.toLowerCase() !== CONTRACT_ADDRESS.toLowerCase()) {
+    throw new Error("This QR code is for a different contract (" + data.contract + ").");
+  }
+  return { credentialID: data.credentialID, signature: data.signature };
+}
 
-    function updateButtons() {
-      $("connectButton").disabled = busy || !window.ethers;
-      $("issueButton").disabled = busy || !isInstitution;
-      $("revokeButton").disabled = busy || !isInstitution;
-    }
+function applyQr(text) {
+  clearVerification();
+  try {
+    const parsed = parseQr(text);
+    $("verifyFile").value = "";
+    $("verifyId").value = parsed.credentialID;
+    qrHolder = parsed.signature ? parsed : null;
+    show("verifyStatus", parsed.signature
+      ? "QR loaded: " + parsed.credentialID + " with the institution signature. Enter the raw data, then click Verify."
+      : "QR loaded: " + parsed.credentialID + " (no signature in this QR). Enter the raw data, then click Verify.");
+  } catch (error) {
+    qrHolder = null;
+    show("verifyStatus", error.message, "error");
+  }
+}
 
-    function resetWallet(message) {
-      connectedAddress = null;
-      isInstitution = false;
-      show("walletStatus", message, "error");
-      updateButtons();
-    }
+function getScanner() {
+  if (!window.Html5Qrcode) throw new Error("Could not load the QR scanner from the CDN.");
+  return new Html5Qrcode("qrReader", { verbose: false });
+}
 
-    // Returns the signer and contract after checking MetaMask and the network.
-    async function getWallet() {
-      if (!window.ethereum) {
-        throw new Error("MetaMask is not installed, or it cannot access this page (see the comment at the top of the file).");
-      }
-      await window.ethereum.request({ method: "eth_requestAccounts" });
-      const provider = new ethers.BrowserProvider(window.ethereum);
-      const network = await provider.getNetwork();
-      if (network.chainId !== SEPOLIA_CHAIN_ID) {
-        throw new Error("Wrong network (chain ID " + network.chainId + "). Switch MetaMask to Sepolia (chain ID 11155111).");
-      }
-      const signer = await provider.getSigner();
-      const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
-      return { signer, contract, address: await signer.getAddress() };
-    }
+async function stopScan() {
+  const running = scanner;
+  scanner = null;
+  $("stopScanButton").classList.add("hidden");
+  $("scanButton").disabled = false;
+  if (running) {
+    try { await running.stop(); } catch { /* already stopped */ }
+    try { running.clear(); } catch { /* nothing to clear */ }
+  }
+}
 
-    // getWallet() plus the check that the connected account is the institution.
-    async function getInstitutionWallet() {
-      const wallet = await getWallet();
-      const institution = await wallet.contract.institution();
-      connectedAddress = wallet.address;
-      isInstitution = ethers.getAddress(wallet.address) === ethers.getAddress(institution);
-      if (isInstitution) {
-        show("walletStatus", "Connected as the institution: " + wallet.address, "success");
-      } else {
-        show("walletStatus",
-          "Connected: " + wallet.address + "\nInstitution: " + institution +
-          "\nThis is not the institution wallet. Issue and revoke are disabled.", "error");
-      }
-      return wallet;
-    }
+async function startScan() {
+  await stopScan();
+  try {
+    scanner = getScanner();
+    $("scanButton").disabled = true;
+    $("stopScanButton").classList.remove("hidden");
+    show("verifyStatus", "Point the camera at the holder's QR code...");
+    await scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 240 }, (text) => {
+      stopScan();
+      applyQr(text);
+    });
+  } catch (error) {
+    await stopScan();
+    show("verifyStatus", "Camera scan failed: " + (error?.message || error) +
+      "\nAllow camera access, or use Upload QR image.", "error");
+  }
+}
 
-    async function connect() {
-      busy = true;
-      updateButtons();
-      show("walletStatus", "Connecting...");
+async function scanImage() {
+  const file = $("qrImageFile").files[0];
+  $("qrImageFile").value = "";
+  if (!file) return;
+  await stopScan();
+  try {
+    const reader = getScanner();
+    const text = await reader.scanFile(file, false);
+    try { reader.clear(); } catch { /* nothing to clear */ }
+    applyQr(text);
+  } catch (error) {
+    qrHolder = null;
+    show("verifyStatus", "No credential QR code found in that image.", "error");
+  }
+}
+
+/* ---------- Issuer ---------- */
+
+async function signAndIssue() {
+  const credentialID = $("issueId").value;
+  const rawData = $("issueRaw").value;
+  const holderAddress = $("issueHolder").value.trim();
+
+  if (!credentialID.trim()) return show("issueStatus", "Enter a credential ID.", "error");
+  if (!rawData) return show("issueStatus", "Enter the raw data.", "error");
+  if (!ethers.isAddress(holderAddress)) return show("issueStatus", "Enter a valid holder address.", "error");
+
+  const credentialHash = computeHash(rawData);
+  $("issueHash").textContent = credentialHash;
+  $("issueQr").textContent = "";
+
+  busy = true;
+  updateButtons();
+  let step = "Wallet check";
+  let tx = null;
+  try {
+    const { signer, contract, address } = await getInstitutionWallet();
+    if (!isInstitution) throw new Error("The connected wallet is not the institution.");
+
+    step = "Signing";
+    show("issueStatus", "Sign the hash in MetaMask...");
+    const signature = await signer.signMessage(credentialHash);
+
+    step = "Sending the transaction";
+    show("issueStatus", "Confirm the transaction in MetaMask...");
+    tx = await contract.issueCredential(credentialID, credentialHash, holderAddress);
+
+    step = "Confirming the transaction";
+    showTx("issueStatus", "Waiting for confirmation...\nTransaction: " + tx.hash, null, tx.hash);
+    const receipt = await waitForConfirmation(tx);
+
+    step = "Downloading the file";
+    downloadJson(credentialID + ".json", {
+      credentialID,
+      credentialHash,
+      holderAddress: ethers.getAddress(holderAddress),
+      signature,
+      signer: address
+    });
+    showTx("issueStatus",
+      "Credential issued. The JSON file was downloaded.\nSignature: " + signature +
+      "\nTransaction: " + receipt.hash, "success", receipt.hash);
+    renderQr("issueQr", credentialID, signature);
+  } catch (error) {
+    show("issueStatus",
+      step + " failed: " + describeError(error) + (tx ? "\nTransaction: " + tx.hash : ""), "error");
+  } finally {
+    busy = false;
+    updateButtons();
+  }
+}
+
+async function revoke() {
+  const credentialID = $("revokeId").value;
+  if (!credentialID.trim()) return show("revokeStatus", "Enter a credential ID.", "error");
+
+  busy = true;
+  updateButtons();
+  let step = "Wallet check";
+  let tx = null;
+  try {
+    const { contract } = await getInstitutionWallet();
+    if (!isInstitution) throw new Error("The connected wallet is not the institution.");
+
+    step = "Sending the transaction";
+    show("revokeStatus", "Confirm the transaction in MetaMask...");
+    tx = await contract.revokeCredential(credentialID);
+
+    step = "Confirming the transaction";
+    showTx("revokeStatus", "Waiting for confirmation...\nTransaction: " + tx.hash, null, tx.hash);
+    const receipt = await waitForConfirmation(tx);
+    showTx("revokeStatus", "Credential revoked.\nTransaction: " + receipt.hash, "success", receipt.hash);
+  } catch (error) {
+    show("revokeStatus",
+      step + " failed: " + describeError(error) + (tx ? "\nTransaction: " + tx.hash : ""), "error");
+  } finally {
+    busy = false;
+    updateButtons();
+  }
+}
+
+/* ---------- Verification fees (bonus) ---------- */
+
+async function refreshFeeInfo() {
+  if (!hasFeeContract()) return;
+  try {
+    const provider = await getReadProvider();
+    const feeContract = new ethers.Contract(FEE_CONTRACT_ADDRESS, FEE_ABI, provider);
+    const [fee, total, balance] = await Promise.all([
+      feeContract.fee(), feeContract.totalRequests(), provider.getBalance(FEE_CONTRACT_ADDRESS)
+    ]);
+    $("feeMeta").textContent = " · Verification fee: " + ethers.formatEther(fee) + " SepoliaETH";
+    show("feeInfo",
+      "Fee contract: " + FEE_CONTRACT_ADDRESS +
+      "\nCurrent fee: " + ethers.formatEther(fee) + " SepoliaETH" +
+      "\nPaid verifications: " + total +
+      "\nFees waiting to be withdrawn: " + ethers.formatEther(balance) + " SepoliaETH");
+  } catch (error) {
+    show("feeInfo", "Could not read the fee contract: " + describeError(error), "error");
+  }
+}
+
+async function setFee() {
+  let newFee;
+  try {
+    newFee = ethers.parseEther($("newFee").value.trim());
+  } catch {
+    return show("feeAdminStatus", "Enter the new fee in SepoliaETH, for example 0.0001.", "error");
+  }
+  await feeAdminAction("Set fee", (feeContract) => feeContract.setFee(newFee), "Fee updated.");
+}
+
+async function withdrawFees() {
+  await feeAdminAction("Withdraw", (feeContract) => feeContract.withdrawFees(), "Fees withdrawn to the institution wallet.");
+}
+
+async function feeAdminAction(label, send, doneText) {
+  busy = true;
+  updateButtons();
+  let tx = null;
+  try {
+    const { feeContract } = await getInstitutionWallet();
+    if (!isInstitution) throw new Error("The connected wallet is not the institution.");
+    show("feeAdminStatus", "Confirm the transaction in MetaMask...");
+    tx = await send(feeContract);
+    showTx("feeAdminStatus", "Waiting for confirmation...\nTransaction: " + tx.hash, null, tx.hash);
+    const receipt = await waitForConfirmation(tx);
+    showTx("feeAdminStatus", doneText + "\nTransaction: " + receipt.hash, "success", receipt.hash);
+    await refreshFeeInfo();
+  } catch (error) {
+    show("feeAdminStatus", label + " failed: " + describeError(error) + (tx ? "\nTransaction: " + tx.hash : ""), "error");
+  } finally {
+    busy = false;
+    updateButtons();
+  }
+}
+
+// Pays the fee and records the verification on-chain. Any Sepolia wallet can do this.
+async function paidVerify() {
+  const credentialID = $("verifyId").value;
+  const rawData = $("verifyRaw").value;
+  if (!credentialID.trim()) return show("paidStatus", "Enter a credential ID.", "error");
+  if (!rawData) return show("paidStatus", "Enter the raw data.", "error");
+  const presentedHash = computeHash(rawData);
+  $("verifyHash").textContent = presentedHash;
+
+  $("paidVerifyButton").disabled = true;
+  let tx = null;
+  try {
+    show("paidStatus", "Connecting MetaMask...");
+    const { feeContract } = await getWallet();
+    const fee = await feeContract.fee();
+    show("paidStatus", "Confirm the payment of " + ethers.formatEther(fee) + " SepoliaETH in MetaMask...");
+    tx = await feeContract.requestVerification(credentialID, presentedHash, { value: fee });
+    showTx("paidStatus", "Waiting for confirmation...\nTransaction: " + tx.hash, null, tx.hash);
+    const receipt = await waitForConfirmation(tx);
+
+    let event = null;
+    for (const log of receipt.logs) {
       try {
-        await getInstitutionWallet();
-      } catch (error) {
-        resetWallet(describeError(error));
-      } finally {
-        busy = false;
-        updateButtons();
-      }
+        const parsed = feeContract.interface.parseLog(log);
+        if (parsed?.name === "VerificationRequested") event = parsed;
+      } catch { /* a log from another contract */ }
+    }
+    if (!event) throw new Error("The receipt has no VerificationRequested event.");
+    const { requestId, exists, isValid, hashMatches, feePaid } = event.args;
+    const authentic = exists && isValid && hashMatches;
+    showTx("paidStatus",
+      "On-chain verification receipt #" + requestId +
+      "\nexists: " + exists + "\nisValid: " + isValid + "\nhashMatches: " + hashMatches +
+      "\nFee paid: " + ethers.formatEther(feePaid) + " SepoliaETH" +
+      "\nTransaction: " + receipt.hash, authentic ? "success" : "error", receipt.hash);
+    refreshFeeInfo();
+  } catch (error) {
+    show("paidStatus", "Paid verification failed: " + describeError(error) + (tx ? "\nTransaction: " + tx.hash : ""), "error");
+  } finally {
+    $("paidVerifyButton").disabled = false;
+  }
+}
+
+/* ---------- Holder ---------- */
+
+// Reads and validates a holder's JSON file.
+async function readHolderFile(file) {
+  let data;
+  try {
+    data = JSON.parse(await file.text());
+  } catch {
+    throw new Error("The uploaded file could not be read as JSON.");
+  }
+  if (typeof data?.credentialID !== "string" || typeof data?.signature !== "string") {
+    throw new Error("The uploaded file must contain a credentialID and a signature.");
+  }
+  return data;
+}
+
+async function loadHolderQr() {
+  $("holderQr").textContent = "";
+  const file = $("holderFile").files[0];
+  if (!file) return show("holderStatus", "");
+  try {
+    const data = await readHolderFile(file);
+    renderQr("holderQr", data.credentialID, data.signature);
+    show("holderStatus", "QR code ready for " + data.credentialID + ". Share it with the verifier together with your certificate.", "success");
+  } catch (error) {
+    $("holderFile").value = "";
+    show("holderStatus", error.message, "error");
+  }
+}
+
+/* ---------- Verifier ---------- */
+
+function clearVerification() {
+  verifyRun++;
+  for (const id of ["verifyStatus", "verifyResult", "verifyDetails", "verifySignature", "verifyFinal", "paidStatus"]) {
+    show(id, "");
+  }
+}
+
+async function loadHolderFile() {
+  clearVerification();
+  qrHolder = null;
+  const file = $("verifyFile").files[0];
+  if (!file) return;
+  const run = verifyRun;
+  try {
+    const data = await readHolderFile(file);
+    if (run !== verifyRun) return;
+    $("verifyId").value = data.credentialID;
+    show("verifyStatus", "File loaded. Enter the raw data, then click Verify.");
+  } catch (error) {
+    if (run !== verifyRun) return;
+    $("verifyFile").value = "";
+    show("verifyStatus", error.message, "error");
+  }
+}
+
+// True only if the signature over the presented hash was made by the institution.
+function isSignedBy(hash, signature, institution) {
+  try {
+    return ethers.verifyMessage(hash, signature) === ethers.getAddress(institution);
+  } catch {
+    return false; // malformed signature
+  }
+}
+
+async function verify() {
+  clearVerification();
+  const run = verifyRun;
+  const credentialID = $("verifyId").value;
+  const rawData = $("verifyRaw").value;
+  const file = $("verifyFile").files[0];
+
+  if (!credentialID.trim()) return show("verifyStatus", "Enter a credential ID.", "error");
+  if (!rawData) return show("verifyStatus", "Enter the raw data. The JSON file and QR code do not contain it.", "error");
+
+  const presentedHash = computeHash(rawData);
+  $("verifyHash").textContent = presentedHash;
+
+  $("verifyButton").disabled = true;
+  let step = "Reading the file";
+  try {
+    // The signature comes from the JSON file, or else from a scanned QR code.
+    const holder = file ? await readHolderFile(file) : qrHolder;
+    const source = file ? "JSON file" : "QR code";
+
+    step = "Connecting to Sepolia";
+    show("verifyStatus", "Reading from Sepolia...");
+    const provider = await getReadProvider();
+    const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
+
+    step = "verifyCredential";
+    const [exists, isValid, hashMatches] = await contract.verifyCredential(credentialID, presentedHash);
+    if (run !== verifyRun) return;
+    show("verifyResult", "exists: " + exists + "\nisValid: " + isValid + "\nhashMatches: " + hashMatches);
+
+    // getCredentialDetails reverts for unknown IDs, so stop here.
+    if (!exists) {
+      show("verifyStatus", "Unknown credential ID.", "error");
+      show("verifyFinal", "NOT AUTHENTIC: unknown credential ID.", "error");
+      return;
     }
 
-    // Waits for confirmation. A sped-up (repriced) transaction still counts as success.
-    async function waitForConfirmation(tx) {
-      try {
-        return await tx.wait();
-      } catch (error) {
-        if (error.code === "TRANSACTION_REPLACED" && !error.cancelled && error.receipt.status === 1) {
-          return error.receipt;
-        }
-        if (error.code === "TRANSACTION_REPLACED") {
-          throw new Error("The transaction was cancelled or replaced in MetaMask.");
-        }
-        throw error;
-      }
-    }
+    step = "getCredentialDetails";
+    const [issueTimestamp, issuer, status] = await contract.getCredentialDetails(credentialID);
+    if (run !== verifyRun) return;
+    show("verifyDetails",
+      "Issued: " + new Date(Number(issueTimestamp) * 1000).toLocaleString(undefined, { timeZoneName: "short" }) +
+      "\nIssuer: " + issuer +
+      "\nStatus: " + (STATUS_NAMES[Number(status)] ?? "Unknown"));
 
-    function downloadJson(filename, data) {
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    }
-
-    async function signAndIssue() {
-      const credentialID = $("issueId").value;
-      const rawData = $("issueRaw").value;
-      const holderAddress = $("issueHolder").value.trim();
-
-      if (!credentialID.trim()) return show("issueStatus", "Enter a credential ID.", "error");
-      if (!rawData) return show("issueStatus", "Enter the raw data.", "error");
-      if (!ethers.isAddress(holderAddress)) return show("issueStatus", "Enter a valid holder address.", "error");
-
-      const credentialHash = computeHash(rawData);
-      $("issueHash").textContent = credentialHash;
-
-      busy = true;
-      updateButtons();
-      let step = "Wallet check";
-      let tx = null;
-      try {
-        const { signer, contract, address } = await getInstitutionWallet();
-        if (!isInstitution) throw new Error("The connected wallet is not the institution.");
-
-        step = "Signing";
-        show("issueStatus", "Sign the hash in MetaMask...");
-        const signature = await signer.signMessage(credentialHash);
-
-        step = "Sending the transaction";
-        show("issueStatus", "Confirm the transaction in MetaMask...");
-        tx = await contract.issueCredential(credentialID, credentialHash, holderAddress);
-
-        step = "Confirming the transaction";
-        show("issueStatus", "Waiting for confirmation...\nTransaction: " + tx.hash);
-        const receipt = await waitForConfirmation(tx);
-
-        step = "Downloading the file";
-        downloadJson(credentialID + ".json", {
-          credentialID,
-          credentialHash,
-          holderAddress: ethers.getAddress(holderAddress),
-          signature,
-          signer: address
-        });
-        show("issueStatus",
-          "Credential issued. The JSON file was downloaded.\nTransaction: " + receipt.hash, "success");
-      } catch (error) {
-        show("issueStatus",
-          step + " failed: " + describeError(error) + (tx ? "\nTransaction: " + tx.hash : ""), "error");
-      } finally {
-        busy = false;
-        updateButtons();
-      }
-    }
-
-    async function revoke() {
-      const credentialID = $("revokeId").value;
-      if (!credentialID.trim()) return show("revokeStatus", "Enter a credential ID.", "error");
-
-      busy = true;
-      updateButtons();
-      let step = "Wallet check";
-      let tx = null;
-      try {
-        const { contract } = await getInstitutionWallet();
-        if (!isInstitution) throw new Error("The connected wallet is not the institution.");
-
-        step = "Sending the transaction";
-        show("revokeStatus", "Confirm the transaction in MetaMask...");
-        tx = await contract.revokeCredential(credentialID);
-
-        step = "Confirming the transaction";
-        show("revokeStatus", "Waiting for confirmation...\nTransaction: " + tx.hash);
-        const receipt = await waitForConfirmation(tx);
-        show("revokeStatus", "Credential revoked.\nTransaction: " + receipt.hash, "success");
-      } catch (error) {
-        show("revokeStatus",
-          step + " failed: " + describeError(error) + (tx ? "\nTransaction: " + tx.hash : ""), "error");
-      } finally {
-        busy = false;
-        updateButtons();
-      }
-    }
-
-    // Reads and validates the holder's JSON file.
-    async function readHolderFile(file) {
-      let data;
-      try {
-        data = JSON.parse(await file.text());
-      } catch {
-        throw new Error("The uploaded file could not be read as JSON.");
-      }
-      if (typeof data?.credentialID !== "string" || typeof data?.signature !== "string") {
-        throw new Error("The uploaded file must contain a credentialID and a signature.");
-      }
-      return data;
-    }
-
-    function clearVerification() {
-      verifyRun++;
-      for (const id of ["verifyStatus", "verifyResult", "verifyDetails", "verifySignature", "verifyFinal"]) {
-        show(id, "");
-      }
-    }
-
-    async function loadHolderFile() {
-      clearVerification();
-      const file = $("verifyFile").files[0];
-      if (!file) return;
-      const run = verifyRun;
-      try {
-        const data = await readHolderFile(file);
-        if (run !== verifyRun) return;
-        $("verifyId").value = data.credentialID;
-        show("verifyStatus", "File loaded. Enter the raw data, then click Verify.");
-      } catch (error) {
-        if (run !== verifyRun) return;
-        $("verifyFile").value = "";
-        show("verifyStatus", error.message, "error");
-      }
-    }
-
-    // True only if the signature over the presented hash was made by the institution.
-    function isSignedBy(hash, signature, institution) {
-      try {
-        return ethers.verifyMessage(hash, signature) === ethers.getAddress(institution);
-      } catch {
-        return false; // malformed signature
-      }
-    }
-
-    async function verify() {
-      clearVerification();
-      const run = verifyRun;
-      const credentialID = $("verifyId").value;
-      const rawData = $("verifyRaw").value;
-      const file = $("verifyFile").files[0];
-
-      if (!credentialID.trim()) return show("verifyStatus", "Enter a credential ID.", "error");
-      if (!rawData) return show("verifyStatus", "Enter the raw data. The JSON file does not contain it.", "error");
-
-      const presentedHash = computeHash(rawData);
-      $("verifyHash").textContent = presentedHash;
-
-      $("verifyButton").disabled = true;
-      let step = "Reading the file";
-      try {
-        const holderFile = file ? await readHolderFile(file) : null;
-
-        step = "Connecting to Sepolia";
-        show("verifyStatus", "Reading from Sepolia...");
-        // staticNetwork stops ethers retrying network detection forever if the node is unreachable.
-        const sepolia = ethers.Network.from(SEPOLIA_CHAIN_ID);
-        const provider = new ethers.JsonRpcProvider(READ_RPC_URL, sepolia, { staticNetwork: sepolia });
-        const network = await provider.send("eth_chainId", []);
-        if (BigInt(network) !== SEPOLIA_CHAIN_ID) throw new Error("Wrong network: the RPC node is not on Sepolia.");
-        const contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
-
-        step = "verifyCredential";
-        const [exists, isValid, hashMatches] = await contract.verifyCredential(credentialID, presentedHash);
-        if (run !== verifyRun) return;
-        show("verifyResult", "exists: " + exists + "\nisValid: " + isValid + "\nhashMatches: " + hashMatches);
-
-        // getCredentialDetails reverts for unknown IDs, so stop here.
-        if (!exists) {
-          show("verifyStatus", "Unknown credential ID.", "error");
-          show("verifyFinal", "NOT AUTHENTIC: unknown credential ID.", "error");
-          return;
-        }
-
-        step = "getCredentialDetails";
-        const [issueTimestamp, issuer, status] = await contract.getCredentialDetails(credentialID);
-        if (run !== verifyRun) return;
-        show("verifyDetails",
-          "Issued: " + new Date(Number(issueTimestamp) * 1000).toLocaleString(undefined, { timeZoneName: "short" }) +
-          "\nIssuer: " + issuer +
-          "\nStatus: " + (STATUS_NAMES[Number(status)] ?? "Unknown"));
-
-        let signatureValid = false;
-        if (holderFile) {
-          step = "Signature check";
-          const institution = await contract.institution();
-          if (run !== verifyRun) return;
-          signatureValid = isSignedBy(presentedHash, holderFile.signature, institution);
-          show("verifySignature",
-            signatureValid ? "Signature valid" : "Signature does not match the institution",
-            signatureValid ? "success" : "error");
-        } else {
-          show("verifySignature", "Signature not checked: no JSON file uploaded.");
-        }
-
-        const reasons = [];
-        if (!isValid) reasons.push("The credential has been revoked.");
-        if (!hashMatches) reasons.push("The raw data does not match the hash stored on-chain.");
-        if (!holderFile) reasons.push("No signature file was uploaded.");
-        else if (!signatureValid) reasons.push("The signature does not match the institution for this raw data.");
-
-        show("verifyStatus", "");
-        if (exists && isValid && hashMatches && signatureValid) {
-          show("verifyFinal", "AUTHENTIC", "success");
-        } else {
-          show("verifyFinal", "NOT AUTHENTIC:\n" + reasons.join("\n"), "error");
-        }
-      } catch (error) {
-        if (run !== verifyRun) return;
-        show("verifyStatus", step + " failed: " + describeError(error), "error");
-        show("verifyFinal", "Verification could not be completed.", "error");
-      } finally {
-        $("verifyButton").disabled = false;
-      }
-    }
-
-    function showPage(name) {
-      for (const page of ["issuer", "verifier"]) {
-        $(page + "Page").classList.toggle("hidden", page !== name);
-        $(page + "Tab").classList.toggle("active", page === name);
-      }
-    }
-
-    $("issuerTab").addEventListener("click", () => showPage("issuer"));
-    $("verifierTab").addEventListener("click", () => showPage("verifier"));
-
-    if (!window.ethers) {
-      show("loadError", "Could not load ethers from the CDN. Check your internet connection and reload.", "error");
-      $("verifyButton").disabled = true;
-      updateButtons();
+    let signatureValid = false;
+    const sameId = holder ? holder.credentialID === credentialID : false;
+    if (holder) {
+      step = "Signature check";
+      const institution = await contract.institution();
+      if (run !== verifyRun) return;
+      signatureValid = sameId && isSignedBy(presentedHash, holder.signature, institution);
+      show("verifySignature",
+        !sameId ? "The " + source + " is for a different credential ID"
+          : signatureValid ? "Signature valid (" + source + "): signed by the institution " + institution
+            : "Signature does not match the institution",
+        signatureValid ? "success" : "error");
     } else {
-      $("connectButton").addEventListener("click", connect);
-      $("issueButton").addEventListener("click", signAndIssue);
-      $("revokeButton").addEventListener("click", revoke);
-      $("verifyButton").addEventListener("click", verify);
-      $("verifyFile").addEventListener("change", loadHolderFile);
-      $("issueRaw").addEventListener("input", () => updateHash("issueRaw", "issueHash"));
-      $("verifyRaw").addEventListener("input", () => {
-        clearVerification();
-        updateHash("verifyRaw", "verifyHash");
-      });
-      $("verifyId").addEventListener("input", clearVerification);
-      // Some browsers keep form values after a reload.
-      updateHash("issueRaw", "issueHash");
-      updateHash("verifyRaw", "verifyHash");
-
-      if (window.ethereum?.on) {
-        window.ethereum.on("accountsChanged", (accounts) => {
-          if (connectedAddress && accounts[0]?.toLowerCase() !== connectedAddress.toLowerCase()) {
-            resetWallet("The wallet account changed. Connect again.");
-          }
-        });
-        window.ethereum.on("chainChanged", (chainId) => {
-          if (connectedAddress && BigInt(chainId) !== SEPOLIA_CHAIN_ID) {
-            resetWallet("Wrong network. Switch MetaMask to Sepolia, then connect again.");
-          }
-        });
-      }
-      updateButtons();
+      show("verifySignature", "Signature not checked: no QR code or JSON file loaded.");
     }
-  </script>
+
+    const reasons = [];
+    if (!isValid) reasons.push("The credential has been revoked.");
+    if (!hashMatches) reasons.push("The raw data does not match the hash stored on-chain.");
+    if (!holder) reasons.push("No signature was loaded (QR code or JSON file).");
+    else if (!sameId) reasons.push("The " + source + " is for credential " + holder.credentialID + ", not " + credentialID + ".");
+    else if (!signatureValid) reasons.push("The signature does not match the institution for this raw data.");
+
+    show("verifyStatus", "");
+    if (exists && isValid && hashMatches && signatureValid) {
+      show("verifyFinal", "AUTHENTIC", "success");
+    } else {
+      show("verifyFinal", "NOT AUTHENTIC:\n" + reasons.join("\n"), "error");
+    }
+  } catch (error) {
+    if (run !== verifyRun) return;
+    show("verifyStatus", step + " failed: " + describeError(error), "error");
+    show("verifyFinal", "Verification could not be completed.", "error");
+  } finally {
+    $("verifyButton").disabled = false;
+  }
+}
+
+/* ---------- Page setup ---------- */
+
+function showPage(name) {
+  for (const page of ["issuer", "holder", "verifier"]) {
+    $(page + "Page").classList.toggle("hidden", page !== name);
+    $(page + "Tab").classList.toggle("active", page === name);
+  }
+  if (name !== "verifier") stopScan();
+}
+
+$("issuerTab").addEventListener("click", () => showPage("issuer"));
+$("holderTab").addEventListener("click", () => showPage("holder"));
+$("verifierTab").addEventListener("click", () => showPage("verifier"));
+
+if (!window.ethers) {
+  show("loadError", "Could not load ethers from the CDN. Check your internet connection and reload.", "error");
+  $("verifyButton").disabled = true;
+  updateButtons();
+} else {
+  $("connectButton").addEventListener("click", connect);
+  $("issueButton").addEventListener("click", signAndIssue);
+  $("revokeButton").addEventListener("click", revoke);
+  $("verifyButton").addEventListener("click", verify);
+  $("verifyFile").addEventListener("change", loadHolderFile);
+  $("holderFile").addEventListener("change", loadHolderQr);
+  $("scanButton").addEventListener("click", startScan);
+  $("stopScanButton").addEventListener("click", stopScan);
+  $("qrImageButton").addEventListener("click", () => $("qrImageFile").click());
+  $("qrImageFile").addEventListener("change", scanImage);
+  $("issueRaw").addEventListener("input", () => updateHash("issueRaw", "issueHash"));
+  $("verifyRaw").addEventListener("input", () => {
+    clearVerification();
+    updateHash("verifyRaw", "verifyHash");
+  });
+  $("verifyId").addEventListener("input", clearVerification);
+  // Some browsers keep form values after a reload.
+  updateHash("issueRaw", "issueHash");
+  updateHash("verifyRaw", "verifyHash");
+
+  if (hasFeeContract()) {
+    $("feeAdminCard").classList.remove("hidden");
+    $("paidVerifyButton").classList.remove("hidden");
+    $("setFeeButton").addEventListener("click", setFee);
+    $("withdrawButton").addEventListener("click", withdrawFees);
+    $("paidVerifyButton").addEventListener("click", paidVerify);
+    refreshFeeInfo();
+  }
+
+  if (window.ethereum?.on) {
+    window.ethereum.on("accountsChanged", (accounts) => {
+      if (connectedAddress && accounts[0]?.toLowerCase() !== connectedAddress.toLowerCase()) {
+        resetWallet("The wallet account changed. Connect again.");
+      }
+    });
+    window.ethereum.on("chainChanged", (chainId) => {
+      if (connectedAddress && BigInt(chainId) !== SEPOLIA_CHAIN_ID) {
+        resetWallet("Wrong network. Switch MetaMask to Sepolia, then connect again.");
+      }
+    });
+  }
+  updateButtons();
+}
+</script>
 </body>
 </html>
